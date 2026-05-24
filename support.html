@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Contact Us</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      background: #ffffff;
+      color: #1f2328;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 64px 32px 40px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 38px;
+      font-weight: 800;
+      margin: 0 0 18px;
+      letter-spacing: -0.5px;
+      color: #202124;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #8d8f96;
+      font-size: 18px;
+      line-height: 1.5;
+      margin: 0 0 56px;
+      font-weight: 500;
+    }
+
+    .form-group {
+      margin-bottom: 28px;
+    }
+
+    label {
+      display: block;
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #202124;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      border: 1.5px solid #d6d7db;
+      background: #f8f8fa;
+      border-radius: 16px;
+      padding: 18px 20px;
+      font-size: 17px;
+      color: #202124;
+      outline: none;
+      font-family: inherit;
+    }
+
+    input {
+      height: 58px;
+    }
+
+    textarea {
+      height: 150px;
+      resize: none;
+      line-height: 1.5;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #a8a9ad;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: #3478f6;
+      background: #ffffff;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    button {
+      width: 100%;
+      height: 64px;
+      border: none;
+      border-radius: 18px;
+      background: #3478f6;
+      color: white;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 18px;
+      font-family: inherit;
+    }
+
+    button:hover {
+      background: #2469e8;
+    }
+
+    button:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .status {
+      display: none;
+      margin-top: 20px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 15px;
+      line-height: 1.4;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .status.success {
+      display: block;
+      background: #ecfdf3;
+      color: #027a48;
+      border: 1px solid #abefc6;
+    }
+
+    .status.error {
+      display: block;
+      background: #fff1f3;
+      color: #c01048;
+      border: 1px solid #fecdd6;
+    }
+
+    @media (max-width: 360px) {
+      .page {
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+
+      h1 {
+        font-size: 34px;
+      }
+
+      .subtitle {
+        font-size: 17px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page">
+    <h1>Contact Us</h1>
+
+    <p class="subtitle">
+      Have a question or feedback? We're here to help you.
+    </p>
+
+    <form id="supportForm" action="https://formspree.io/f/mbdbkwnb" method="POST">
+      <input type="hidden" name="_subject" value="New Support Message from Contact Form" />
+
+      <div class="form-group">
+        <label for="name">Full Name</label>
+        <input
+          id="name"
+          name="name"
+          type="text"
+          placeholder="Enter your name"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          placeholder="name@example.com"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="subject">Subject</label>
+        <input
+          id="subject"
+          name="subject"
+          type="text"
+          placeholder="What is this about?"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="message">Message</label>
+        <textarea
+          id="message"
+          name="message"
+          placeholder="How can we help you?"
+          required
+        ></textarea>
+      </div>
+
+      <input class="hidden" type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
+
+      <button id="submitButton" type="submit">Send Message</button>
+
+      <div id="formStatus" class="status"></div>
+    </form>
+  </main>
+
+  <script>
+    const form = document.getElementById("supportForm");
+    const button = document.getElementById("submitButton");
+    const statusBox = document.getElementById("formStatus");
+
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      button.disabled = true;
+      button.textContent = "Sending...";
+      statusBox.className = "status";
+      statusBox.textContent = "";
+
+      const formData = new FormData(form);
+
+      try {
+        const response = await fetch(form.action, {
+          method: "POST",
+          body: formData,
+          headers: {
+            "Accept": "application/json"
+          }
+        });
+
+        if (response.ok) {
+          form.reset();
+          statusBox.className = "status success";
+          statusBox.textContent = "Your message has been sent successfully.";
+        } else {
+          statusBox.className = "status error";
+          statusBox.textContent = "Sorry, something went wrong. Please try again.";
+        }
+      } catch (error) {
+        statusBox.className = "status error";
+        statusBox.textContent = "Network error. Please check your connection and try again.";
+      }
+
+      button.disabled = false;
+      button.textContent = "Send Message";
+    });
+  </script>
+</body>
+</html>
